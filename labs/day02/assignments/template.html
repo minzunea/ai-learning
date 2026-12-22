@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>북극으로 보는 지구온난화</title>
+<style>
+:root{color-scheme:light;--page:#f9f9f9;--surface:#fff;--ink:#191919;--ink2:#666;--grid:#e7e7e7;--axis:#c2c2c2;--n:#257de0;--t:#f47230;--g:#00b894}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--page:#0b0b0b;--surface:#191919;--ink:#efefef;--ink2:#9c9c9c;--grid:#303030;--axis:#474747;--n:#338ced;--t:#e76624;--g:#00a888}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif;word-break:keep-all}
+main{max-width:1320px;margin:auto;padding:32px 20px 64px}
+h1{font-size:clamp(26px,4vw,38px);line-height:1.25;margin:0 0 18px}
+h2{font-size:20px;margin:0 0 4px}
+p{margin:0 0 12px}.sub{color:var(--ink2);max-width:70ch}
+#lead{margin:16px 0 4px}#lead span{display:block;text-wrap:pretty}
+.go{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin:12px 0 6px;font-weight:600}
+.go input{font:inherit;width:5.4em;color:var(--ink);background:var(--surface);border:1px solid var(--axis);border-radius:8px;padding:5px 8px;margin-right:4px}
+.go a{color:var(--n);text-underline-offset:4px}
+.controls{position:sticky;top:0;z-index:5;background:var(--page);padding:12px 0;display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;border-bottom:1px solid var(--grid)}
+#now{font-size:26px;font-weight:650;min-width:150px;white-space:nowrap;line-height:1}
+input[type=range]{flex:1 1 240px;min-width:0;height:32px;accent-color:var(--n)}
+button{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--axis);border-radius:8px;padding:7px 14px;cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--page);border-color:var(--ink)}
+:focus-visible{outline:2px solid var(--n);outline-offset:2px}
+.seg{display:flex;gap:6px}
+select{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--axis);border-radius:8px;padding:7px 8px}
+.step{padding-inline:11px}
+.fade{opacity:.22}[hidden]{display:none!important}
+.row{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between;align-items:end}
+.maps{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:40px;max-width:1120px;margin:16px auto 20px;text-align:center}
+.maplegend{justify-content:center}
+figure{margin:0;min-width:0}
+canvas{display:block;width:100%;margin:8px 0 0;border-radius:10px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 20px;align-items:center;color:var(--ink2);font-size:14px}
+.ramp{display:inline-block;width:180px;height:12px;border-radius:3px;margin:0 8px;vertical-align:middle}
+.key{display:inline-block;width:16px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.box{height:12px}
+.trends{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px;margin:16px 0 40px}
+.big{font-size:32px;font-weight:650;line-height:1.2;margin-top:10px}.chart .sub{font-size:14px}.chart .legend{min-height:24px;margin-top:10px}
+.chart svg{display:block;width:100%;margin-top:8px;touch-action:pan-y}
+svg text{fill:var(--ink2);font-size:12px;font-variant-numeric:tabular-nums}
+#tip{position:fixed;z-index:9;pointer-events:none;background:var(--surface);border:1px solid var(--axis);border-radius:8px;padding:8px 10px;font-size:13px;line-height:1.5;white-space:pre;box-shadow:0 2px 10px #0003}
+.scroll{max-height:380px;overflow:auto}
+table{border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums;width:100%}
+th,td{padding:5px 10px;text-align:right;border-bottom:1px solid var(--grid);white-space:nowrap}
+th{position:sticky;top:0;background:var(--page)}
+summary{cursor:pointer;padding:8px 0;font-weight:600}
+li{margin-bottom:8px}a{color:inherit}.notes{max-width:75ch}
+@media(max-width:820px){.trends{grid-template-columns:1fr;gap:28px}}
+@media(max-width:700px){.maps{grid-template-columns:1fr;gap:28px}main{padding-inline:14px}h2{font-size:17px}}
+</style>
+</head>
+<body>
+<main>
+<h1>북극으로 보는 지구온난화</h1>
+<p id="lead"></p>
+<form id="goForm" class="go"><label for="goYear">지금 추세가 계속된다면?</label> <span><input id="goYear" type="number" min="2027" max="2050" step="1" value="2040" inputmode="numeric" required>년</span> <a id="goLink" href="forecast.html#2040">예측 보기 →</a></form>
+<div class="controls">
+  <output id="now" for="slider"></output>
+  <button id="play" type="button">재생</button>
+  <label>배속 <select id="speed"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option><option value="8">8×</option></select></label>
+  <button id="prev" class="step" type="button" aria-label="이전 달">‹</button>
+  <input id="slider" type="range" step="1" aria-label="연도와 월">
+  <button id="next" class="step" type="button" aria-label="다음 달">›</button>
+</div>
+<div class="row" style="margin-top:20px"><h2>세 가지 추이</h2>
+<div class="seg" role="group" aria-label="그래프 기간"><button type="button" data-full="0" aria-pressed="true">1979년부터</button><button type="button" data-full="1" aria-pressed="false">전체 기간</button></div></div>
+<div class="trends" id="trends"></div>
+<h2 style="text-align:center">북극 지도</h2>
+<div class="maps">
+  <figure><b>해빙 농도</b><div class="sub" id="capIce"></div><canvas id="mapIce" role="img"></canvas></figure>
+  <figure><b>기온 편차</b><div class="sub" id="capTemp"></div><canvas id="mapTemp" role="img"></canvas></figure>
+</div>
+<div class="legend maplegend" id="legend"></div>
+<p class="sub" style="text-align:center;max-width:none;font-size:13px;margin:8px 0 20px">원본 격자(해빙 25 km, 기온 5°) 사이를 부드럽게 이어 그렸습니다. 지도에 마우스를 올리면 원본 격자 값이 나옵니다.</p>
+<details><summary>월별 수치 표</summary><div class="scroll"><table id="table"></table></div></details>
+<section class="notes">
+<h2 style="margin-top:32px">출처</h2>
+<ul>
+<li>기온: <a href="https://psl.noaa.gov/data/gridded/data.noaaglobaltemp.html">NOAAGlobalTemp, NOAA PSL 제공</a></li>
+<li>해빙: <a href="https://nsidc.org/data/g02135">NSIDC Sea Ice Index (G02135), Version 4</a></li>
+<li>해안선: <a href="https://www.naturalearthdata.com/">Natural Earth</a></li>
+<li>이산화탄소: <a href="https://gml.noaa.gov/ccgg/trends/">NOAA Global Monitoring Laboratory</a></li>
+</ul>
+</section>
+</main>
+<div id="tip" hidden></div>
+<script>
+/*__POLAR_DATA__*/
+/*__POLAR_MAP_JS__*/
+</script>
+<script>
+(async()=>{
+const D=window.POLAR_DATA,$=id=>document.getElementById(id),H0='N',FIRST=D.start,LAST=D.end;
+const BASE=3; // 1배속에서 1초에 넘어가는 달 수
+const sg=(v,d=2)=>v==null?'–':(+v.toFixed(d)>0?'+':+v.toFixed(d)<0?'−':'')+Math.abs(v).toFixed(d);
+const ym=t=>`${Math.floor(t/12)}년 ${t%12+1}월`,get=(s,t)=>s.v[t-s.start]??null,endOf=s=>s.start+s.v.length-1;
+const G=D.hemi[H0],[cells,ice,map]=await Promise.all([unpack(D.cells,Int16Array),unpack(G.ice,Uint8Array),
+  createPolarMap({geo:G,lats:D.polarLats,lons:D.lons,noCell:D.noCell,step:D.iceStep})]);
+const nSea=map.nSea,LIM=map.LIM,edges=[];
+const extent=D.extent[H0],temp=D.temp;
+let now=LAST,full=false,playing=false,frame=0;
+const iceOf=t=>ice.subarray((t-FIRST)*nSea,(t-FIRST+1)*nSea),tempOf=t=>cells.subarray((t-FIRST)*D.nCells,(t-FIRST+1)*D.nCells);
+const noMap=()=>iceOf(now).every(v=>v===255);
+function drawMaps(){
+  const a=get(extent.m,now),t=get(temp.N.m,now),m=now%12;
+  map.drawIce(iceOf(now),edges[m]??=map.edge(iceOf(FIRST+m))); // 1979년 같은 달의 얼음 경계
+  map.drawTemp(t==null?null:tempOf(now));
+  $('capIce').textContent=ym(now)+(a==null?' · 자료 없음':noMap()?' · 지도 자료 없음':' 평균');
+  $('capTemp').textContent=ym(now)+(t==null?' · 자료 없음':' 평균');
+  $('mapIce').setAttribute('aria-label',`북극 ${ym(now)} 해빙 농도 지도. `+(a==null?'자료 없음':`해빙 면적 ${a.toFixed(2)}백만 제곱킬로미터`));
+  $('mapTemp').setAttribute('aria-label',`북극 ${ym(now)} 기온 편차 지도. `+(t==null?'자료 없음':`평균 ${sg(t)}도`));
+}
+$('legend').innerHTML=`<span>해빙 농도 0%<i class="ramp" style="background:${map.iceRamp}"></i>100%</span><span><i class="key" style="background:#f47230"></i>1979년 같은 달의 얼음 경계</span><span><i class="key box" style="background:${map.land}"></i>육지</span><span><i class="key box" style="background:${map.hole}"></i>관측 공백</span><span>기온 −${LIM}°C 이하<i class="ramp" style="background:${map.tempRamp}"></i>+${LIM}°C 이상</span>`;
+const S=D.slopes,base=now=>FIRST+now%12;
+$('lead').innerHTML=`<span>1979년 이후 10년마다 북극 해빙은 ${Math.abs(S.extent.N).toFixed(2)}백만 km²씩 ${S.extent.N<0?'줄고':'늘고'}, 이산화탄소는 ${S.co2.toFixed(1)} ppm씩 늘었습니다.</span><span>북극 기온은 10년마다 ${S.temp.N.toFixed(2)}°C 올라, 지구 전체(${S.temp.G.toFixed(2)}°C)보다 약 ${(S.temp.N/S.temp.G).toFixed(0)}배 빠릅니다.</span>`;
+const VIEW=[
+  {id:'ice',title:'북극 해빙 면적',sub:'백만 km². 굵은 선은 직전 12개월 평균',zero:true,thin:true,long:'12개월 평균',
+    series:[{name:'북극 해빙',color:'var(--n)',...extent}],fmt:v=>v.toFixed(2)+'백만 km²',
+    note:v=>now<FIRST+12?'비교 기준 연도':`1979년 ${now%12+1}월보다 ${sg((v/get(extent.m,base(now))-1)*100,0)}%`},
+  {id:'co2',title:'대기 중 이산화탄소',sub:'마우나로아, ppm. 굵은 선은 계절 변화를 뺀 값',thin:true,long:'계절 변화 제외',
+    series:[{name:'이산화탄소',color:'var(--g)',...D.co2}],fmt:v=>v.toFixed(1)+' ppm',
+    note:v=>now<FIRST+12?'비교 기준 연도':`1979년 ${now%12+1}월보다 ${sg(v-get(D.co2.m,base(now)),1)} ppm`},
+  {id:'temp',title:'북극 기온 편차',sub:'1850~1900년 같은 달 대비 °C. 선은 직전 12개월 평균',thin:false,long:'12개월 평균',
+    series:[{name:'북극',color:'var(--t)',...temp.N},{name:'전 지구',color:'var(--ink2)',...temp.G}],fmt:v=>sg(v)+'°C',
+    note:()=>{const a=get(temp.N.s,now),g=get(temp.G.s,now);return a==null?'':`12개월 평균 북극 ${sg(a)}, 전 지구 ${sg(g)}°C`}}
+];
+$('trends').innerHTML=VIEW.map(V=>`<section class="chart"><h2>${V.title}</h2><div class="sub">${V.sub}</div><div class="big" id="v-${V.id}"></div><div class="sub" id="n-${V.id}"></div><div id="c-${V.id}"></div></section>`).join('');
+const tip=$('tip');
+function showTip(e,text){tip.textContent=text;tip.hidden=false;const r=tip.getBoundingClientRect();
+  tip.style.left=Math.max(4,Math.min(innerWidth-r.width-8,e.clientX+14))+'px';
+  tip.style.top=(e.clientY+r.height+24>innerHeight?e.clientY-r.height-10:e.clientY+14)+'px'}
+const hideTip=()=>tip.hidden=true;
+$('mapIce').onpointermove=e=>{const i=map.seaAt(e);if(i==null)return hideTip();const v=i<0?-1:iceOf(now)[i];showTip(e,v<0?'육지·해안':v===251?'위성 관측 공백':v===255?'자료 없음':`해빙 농도 약 ${v*D.iceStep}%`)};
+$('mapTemp').onpointermove=e=>{const i=map.tempCellAt(e);if(i==null||get(temp.N.m,now)==null)return hideTip();const t=tempOf(now)[i];t===D.tempMissing?hideTip():showTip(e,`기온 편차 ${sg(t/10,1)}°C`)};
+$('mapIce').onpointerleave=$('mapTemp').onpointerleave=hideTip;
+function drawChart(V){
+  const box=$('c-'+V.id),clipId='past-'+V.id,multi=V.series.length>1,x0=full?Math.min(...V.series.map(q=>q.m.start)):FIRST,x1=LAST;
+  const W=Math.max(280,box.clientWidth),H=280,L=38,R=12,T=14,B=26;
+  const vals=V.series.flatMap(q=>[q.s,...(V.thin?[q.m]:[])].flatMap(s=>s.v.slice(Math.max(0,x0-s.start)).filter(v=>v!=null)));
+  let lo=V.zero?0:Math.min(...vals),hi=Math.max(...vals);
+  const raw=(hi-lo)/5,p=10**Math.floor(Math.log10(raw)),st=[1,2,5,10].map(k=>k*p).find(k=>k>=raw);
+  lo=Math.floor(lo/st)*st;hi=Math.ceil(hi/st)*st;
+  const X=t=>L+(t-x0)/(x1-x0)*(W-L-R),Yv=v=>T+(hi-v)/(hi-lo)*(H-T-B),dec=st<1?1:0;
+  let s=`<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="${V.title} 월별 그래프"><defs><clipPath id="${clipId}"><rect x="0" y="0" height="${H}" width="0"/></clipPath></defs>`;
+  for(let i=0;i<=Math.round((hi-lo)/st);i++){const t=lo+i*st,z=Math.abs(t)<1e-9;s+=`<line x1="${L}" x2="${W-R}" y1="${Yv(t)}" y2="${Yv(t)}" stroke="var(--${z?'axis':'grid'})"/><text x="${L-8}" y="${Yv(t)+4}" text-anchor="end">${(z?0:t).toFixed(dec)}</text>`}
+  const step=(x1-x0)>1200?(W<600?50:25):(W<600?20:10);
+  for(let y=Math.ceil(x0/12/step)*step;y*12<=x1;y+=step)s+=`<text x="${X(y*12)}" y="${H-6}" text-anchor="middle">${y}</text>`;
+  const path=a=>{let d='',pen=false;for(let t=Math.max(x0,a.start);t<=endOf(a);t++){const v=get(a,t);if(v==null){pen=false;continue}d+=(pen?'L':'M')+X(t).toFixed(1)+' '+Yv(v).toFixed(1);pen=true}return d};
+  const lines=V.series.map(q=>(V.thin?`<path d="${path(q.m)}" fill="none" stroke="${q.color}" stroke-width="1" opacity=".45"/>`:'')+`<path d="${path(q.s)}" fill="none" stroke="${q.color}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`).join('');
+  s+=`<g class="fade">${lines}</g><g clip-path="url(#${clipId})">${lines}</g>`;
+  box.innerHTML=`<div class="legend">${!multi?'':V.series.map(q=>`<span><i class="key" style="background:${q.color}"></i>${q.name}</span>`).join('')}</div>`+s+'<g class="cur"></g></svg>';
+  const svg=box.querySelector('svg'),cur=svg.querySelector('.cur'),clip=svg.querySelector('clipPath rect');
+  V.mark=()=>{const x=X(now);clip.setAttribute('width',x);let m=`<line x1="${x}" x2="${x}" y1="${T}" y2="${H-B}" stroke="var(--ink2)"/>`;
+    for(const q of V.series){const v=get(q.s,now);if(v!=null)m+=`<circle cx="${x}" cy="${Yv(v)}" r="5" fill="${q.color}" stroke="var(--page)" stroke-width="2"/>`}cur.innerHTML=m};
+  const at=e=>{const r=svg.getBoundingClientRect(),u=(e.clientX-r.left)*W/r.width;return Math.max(x0,Math.min(x1,Math.round(x0+(u-L)/(W-L-R)*(x1-x0))))};
+  svg.onpointermove=e=>{const t=at(e);showTip(e,[ym(t),...V.series.map(q=>{const a=get(q.m,t),b=get(q.s,t);return `${q.name} ${a==null?'자료 없음':V.fmt(a)}${b==null?'':` (${V.long} ${V.fmt(b)})`}`})].join('\n'))};
+  svg.onpointerleave=hideTip;svg.onclick=e=>{stop();set(at(e))};
+  V.mark();
+}
+const drawCharts=()=>VIEW.forEach(drawChart);
+function set(t){
+  now=Math.max(FIRST,Math.min(LAST,t));const sl=$('slider');sl.value=now;sl.setAttribute('aria-valuetext',ym(now));$('now').textContent=ym(now);
+  drawMaps();
+  for(const V of VIEW){const v=get(V.series[0].m,now);$('v-'+V.id).textContent=v==null?'자료 없음':V.fmt(v);$('n-'+V.id).textContent=v==null?'\u00a0':V.note(v);V.mark()}
+}
+function stop(){playing=false;cancelAnimationFrame(frame);$('play').textContent='재생'}
+function play(){
+  if(now===LAST)set(FIRST);
+  playing=true;$('play').textContent='정지';let prev=null,acc=0;
+  frame=requestAnimationFrame(function tick(ts){
+    if(prev!=null)acc+=Math.min(250,ts-prev)/1000*BASE*$('speed').value;prev=ts;
+    const n=Math.floor(acc);if(n){acc-=n;set(now+n)}
+    if(now>=LAST)stop();else frame=requestAnimationFrame(tick);
+  });
+}
+$('play').onclick=()=>playing?stop():play();
+$('slider').min=FIRST;$('slider').max=LAST;
+$('slider').oninput=e=>{stop();set(+e.target.value)};
+$('prev').onclick=()=>{stop();set(now-1)};$('next').onclick=()=>{stop();set(now+1)};
+document.querySelectorAll('[data-full]').forEach(b=>b.onclick=()=>{full=b.dataset.full==='1';document.querySelectorAll('[data-full]').forEach(q=>q.setAttribute('aria-pressed',q===b));drawCharts()});
+const rows=[];for(let t=LAST;t>=FIRST;t--)rows.push(`<tr><td>${ym(t)}</td><td>${get(extent.m,t)?.toFixed(2)??'–'}</td><td>${get(D.co2.m,t)?.toFixed(1)??'–'}</td>${['N','G'].map(h=>`<td>${sg(get(D.temp[h].m,t))}</td>`).join('')}</tr>`);
+$('table').innerHTML='<thead><tr><th>월</th><th>북극 해빙</th><th>CO₂ ppm</th><th>북극 기온</th><th>전 지구 기온</th></tr></thead><tbody>'+rows.join('')+'</tbody>';
+// 연도를 고르면 예측 페이지 링크에 반영한다. 범위를 벗어나면 브라우저 안내를 띄운다.
+$('goYear').oninput=e=>{if(e.target.checkValidity())$('goLink').href='forecast.html#'+e.target.value};
+$('goLink').onclick=e=>{if(!$('goForm').reportValidity())e.preventDefault()};
+$('goForm').onsubmit=e=>{e.preventDefault();$('goLink').click()};
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(drawCharts,120)});
+// 세 자료가 모두 있는 마지막 달에서 시작한다.
+drawCharts();set(Math.min(endOf(extent.m),endOf(D.co2.m),endOf(temp.N.m))); document.body.dataset.ready='1';
+})().catch(e=>{document.getElementById('lead').textContent='자료를 표시하지 못했습니다. 최신 Chrome, Edge, Firefox 또는 Safari로 열어 주세요. ('+e.message+')';throw e});
+</script>
+</body>
+</html>
