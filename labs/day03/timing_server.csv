@@ -1,0 +1,7 @@
+﻿source,model,cpu,threads,torch_version,simultaneous,dataset,data_id,version,repeats,checked,n,scope,ms,low,high,per_s,peak_MiB
+server,NVIDIA RTX 6000 Ada Generation,Intel(R) Xeon(R) Gold 5415+,16,2.11.0+cu128,unknown,SUIM,bdcd09d2993e55eb,pixels-2,10,NumPy,1,CPU,0.109785,0.084278,0.219912,9108.712483490459,
+server,NVIDIA RTX 6000 Ada Generation,Intel(R) Xeon(R) Gold 5415+,16,2.11.0+cu128,unknown,SUIM,bdcd09d2993e55eb,pixels-2,10,NumPy,48,CPU,9.9373885,9.221637,11.62642,4830.24287517792,
+server,NVIDIA RTX 6000 Ada Generation,Intel(R) Xeon(R) Gold 5415+,16,2.11.0+cu128,unknown,SUIM,bdcd09d2993e55eb,pixels-2,10,NumPy,1,GPU,0.040776,0.038315,0.057865,24524.22993917991,1.75927734375
+server,NVIDIA RTX 6000 Ada Generation,Intel(R) Xeon(R) Gold 5415+,16,2.11.0+cu128,unknown,SUIM,bdcd09d2993e55eb,pixels-2,10,NumPy,1,roundtrip,0.09136849999999999,0.088964,0.100096,10944.69100401123,1.75927734375
+server,NVIDIA RTX 6000 Ada Generation,Intel(R) Xeon(R) Gold 5415+,16,2.11.0+cu128,unknown,SUIM,bdcd09d2993e55eb,pixels-2,10,NumPy,48,GPU,0.06947400000000001,0.068069,0.071999,690905.950427498,84.3779296875
+server,NVIDIA RTX 6000 Ada Generation,Intel(R) Xeon(R) Gold 5415+,16,2.11.0+cu128,unknown,SUIM,bdcd09d2993e55eb,pixels-2,10,NumPy,48,roundtrip,1.176903,1.152992,1.349533,40785.009469769386,84.3779296875
