@@ -1,0 +1,5 @@
+﻿method,psnr,ssim,epochs,test_images
+Raw,17.172,0.7672,30,89
+Frequency filter,16.731,0.8074,30,89
+U-Net,20.313,0.8827,30,89
+U-Net + freq loss,20.589,0.8871,30,89
