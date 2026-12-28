@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>주기적 노이즈 제거 대시보드</title>
+<style>
+:root { color-scheme: light; --page:#f9f9f9; --surface:#fff; --ink:#191919; --ink2:#666; --line:#e7e7e7; --accent:#2370cd; --on-accent:#fff;
+  --v1:#257de0; --v2:#f47230; --notch:#00b894; --input:#8a8a8a; --track:#cce3fd; }
+@media (prefers-color-scheme: dark) { :root { color-scheme: dark; --page:#0b0b0b; --surface:#191919; --ink:#efefef; --ink2:#9c9c9c; --line:#303030; --accent:#6aabf1; --on-accent:#0b0b0b;
+  --v1:#338ced; --v2:#e76624; --notch:#00a888; --input:#8a8a8a; --track:#0e3d7e; } }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--page); color:var(--ink); font:15px/1.6 "Pretendard","Segoe UI","Malgun Gothic",system-ui,sans-serif; word-break:keep-all; overflow-wrap:break-word; }
+main { max-width:1240px; margin:0 auto; padding:28px 24px 48px; }
+h1 { font-size:24px; line-height:1.3; margin:0; letter-spacing:-.01em; } h2 { font-size:17px; margin:0; } h3 { font-size:15px; margin:0; }
+p { margin:0; } .sub { color:var(--ink2); max-width:65ch; } header { display:grid; gap:4px; margin-bottom:20px; }
+.panel { background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:20px; min-width:0; }
+.tool { display:grid; grid-template-columns:260px minmax(0,1fr); gap:24px; }
+.side { display:grid; gap:20px; align-content:start; } .group { display:grid; gap:8px; }
+button, .pick { font:inherit; color:inherit; cursor:pointer; } button:disabled { opacity:.5; cursor:default; }
+:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+.pick { display:block; text-align:center; background:var(--accent); color:var(--on-accent); border-radius:6px; padding:10px 14px; font-weight:600; }
+.pick:focus-within { outline:2px solid var(--accent); outline-offset:2px; } .pick input { position:absolute; opacity:0; width:1px; height:1px; }
+.small { font-size:13px; color:var(--ink2); }
+.examples { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+.examples button { padding:0; border:0; background:none; text-align:left; font-size:12px; line-height:1.35; display:grid; gap:4px; align-content:start; border-radius:4px; }
+.examples img { width:100%; aspect-ratio:4/3; object-fit:cover; border-radius:4px; display:block; outline:1px solid var(--line); }
+.examples [aria-pressed=true] img { outline:3px solid var(--accent); } .examples [aria-pressed=true] { font-weight:600; }
+.seg { display:grid; grid-auto-flow:column; grid-auto-columns:1fr; border:1px solid var(--line); border-radius:6px; overflow:hidden; }
+.seg button { border:0; background:none; padding:8px 6px; } .seg button+button { border-left:1px solid var(--line); } .seg [aria-pressed=true] { background:var(--accent); color:var(--on-accent); font-weight:600; }
+.view { display:grid; gap:12px; align-content:start; min-width:0; }
+.bar { display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; justify-content:space-between; } .bar .seg button { padding:6px 14px; }
+.plain { border:1px solid var(--line); background:none; border-radius:6px; padding:6px 14px; }
+.stage { position:relative; margin:0 auto; width:100%; background:var(--page); border-radius:4px; overflow:hidden; touch-action:pan-y; }
+.stage canvas { position:absolute; inset:0; width:100%; height:100%; display:block; }
+.stage .top { clip-path:inset(0 calc(100% - var(--pos)) 0 0); } .stage .rule { position:absolute; top:0; bottom:0; left:var(--pos); width:2px; margin-left:-1px; background:#fff; box-shadow:0 0 0 1px rgba(0,0,0,.45); pointer-events:none; }
+.rule::after { content:"◂ ▸"; position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); background:#fff; color:#191919; border-radius:16px; padding:3px 9px; font-size:13px; white-space:nowrap; box-shadow:0 0 0 1px rgba(0,0,0,.45); }
+.stage input { position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:ew-resize; } .stage:has(input:focus-visible) { outline:2px solid var(--accent); outline-offset:2px; }
+.tag { position:absolute; bottom:10px; padding:2px 8px; border-radius:4px; background:rgba(0,0,0,.72); color:#fff; font-size:13px; pointer-events:none; } .tag.l { left:10px; } .tag.r { right:10px; }
+[data-view=removed] :is(.rule,input,.tag.l,.top), [data-busy] :is(.rule,input,.tag) { display:none; } .stage[data-busy] .top { clip-path:none; }
+.drop { outline:3px dashed var(--accent); outline-offset:4px; }
+progress { width:100%; height:6px; appearance:none; border:0; border-radius:3px; overflow:hidden; background:var(--track); } progress::-webkit-progress-bar { background:var(--track); } progress::-webkit-progress-value { background:var(--accent); } progress::-moz-progress-bar { background:var(--accent); }
+.hide { visibility:hidden; } [hidden] { display:none !important; } .error { color:var(--ink); border-left:3px solid #dc3c3d; padding-left:10px; }
+.lower { display:grid; grid-template-columns:minmax(0,1.7fr) minmax(0,1fr); gap:20px; margin-top:20px; } .panel>.sub { margin-top:4px; font-size:14px; }
+.legend { display:flex; flex-wrap:wrap; gap:4px 16px; font-size:13px; margin:14px 0 4px; } .legend span { display:inline-flex; align-items:center; gap:6px; } .dot { width:10px; height:10px; border-radius:50%; flex:none; display:inline-block; }
+#chart { position:relative; } #chart svg { display:block; width:100%; height:auto; } #chart text { fill:var(--ink); font-size:13px; } #chart .tick { fill:var(--ink2); font-size:12px; }
+#chart .hit { fill:transparent; } #chart .hit:is(:hover,:focus) { fill:var(--ink); fill-opacity:.05; outline:none; }
+.tip { position:absolute; background:var(--surface); border:1px solid var(--line); border-radius:6px; box-shadow:0 4px 14px rgba(0,0,0,.16); padding:8px 12px; font-size:13px; pointer-events:none; min-width:150px; z-index:2; } .tip div { display:flex; align-items:center; gap:6px; } .tip b { margin-left:auto; padding-left:14px; font-variant-numeric:tabular-nums; }
+details { margin-top:8px; font-size:14px; } summary { cursor:pointer; color:var(--ink2); } .scroll { overflow-x:auto; }
+table { border-collapse:collapse; width:100%; font-variant-numeric:tabular-nums; margin-top:8px; } th,td { padding:6px 8px; border-bottom:1px solid var(--line); text-align:right; white-space:nowrap; } th:first-child,td:first-child { text-align:left; } th { font-weight:600; }
+.keep { display:grid; gap:14px; margin:16px 0; } .keep .row { display:flex; justify-content:space-between; align-items:baseline; } .keep strong { font-size:22px; } .meter { height:8px; border-radius:4px; background:var(--line); overflow:hidden; } .meter i { display:block; height:100%; }
+.use { display:grid; gap:14px; border-top:1px solid var(--line); padding-top:16px; } .use p { font-size:14px; color:var(--ink2); }
+footer { margin-top:20px; font-size:13px; color:var(--ink2); display:grid; gap:4px; } a { color:var(--accent); }
+@media (max-width:900px) { .tool,.lower { grid-template-columns:minmax(0,1fr); } .view { order:-1; } main { padding:20px 16px 40px; } }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>주기적 노이즈 제거</h1>
+  <p class="sub">줄무늬, 격자, 인쇄 망점이 낀 사진을 넣으면 학습된 모델이 노이즈를 지웁니다. 모든 계산은 이 브라우저 안에서 하며 사진은 어디로도 전송되지 않습니다.</p>
+</header>
+
+<section class="panel tool" id="tool" aria-label="노이즈 제거">
+  <div class="side">
+    <div class="group">
+      <label class="pick">사진 열기<input type="file" id="file" accept="image/*"></label>
+      <p class="small">사진을 이 영역으로 끌어다 놓아도 됩니다.</p>
+    </div>
+    <div class="group"><h3>모델</h3>
+      <div class="seg" id="models"><button data-model="v1">v1</button><button data-model="v2">v2</button></div>
+      <p class="small" id="modelNote"></p>
+    </div>
+    <div class="group"><h3>예시 사진</h3><div class="examples" id="examples"></div></div>
+  </div>
+  <div class="view">
+    <div class="bar">
+      <div class="seg" id="views"><button data-view="compare">전후 비교</button><button data-view="removed">제거한 성분</button></div>
+      <button class="plain" id="save" disabled>결과 저장 (PNG)</button>
+    </div>
+    <div class="stage" id="stage" data-view="compare" data-busy style="--pos:50%">
+      <canvas id="after"></canvas><canvas id="before" class="top"></canvas><canvas id="removed" hidden></canvas>
+      <div class="rule"></div><span class="tag l">원본</span><span class="tag r" id="rightTag">결과</span>
+      <input type="range" id="slider" min="0" max="100" step="0.5" value="50" aria-label="전후 비교 위치">
+    </div>
+    <progress id="progress" max="1" value="0" aria-label="처리 진행률"></progress>
+    <p id="note"></p>
+    <p class="small" id="status" role="status">모델을 준비하고 있습니다.</p>
+  </div>
+</section>
+
+<div class="lower">
+  <section class="panel">
+    <h2>노이즈 종류별 복원 점수</h2>
+    <p class="sub">학습에 쓰지 않은 사진 50장의 평균 PSNR(dB). 오른쪽일수록 깨끗한 원본에 가깝습니다.</p>
+    <div class="legend" id="legend"></div>
+    <div id="chart"></div>
+    <details><summary>표로 보기</summary><div class="scroll"><table id="table"></table></div></details>
+  </section>
+  <section class="panel">
+    <h2>깨끗한 사진을 그대로 두는가</h2>
+    <p class="sub">노이즈가 없는 사진 150장 중 결과가 원본과 거의 같은(40dB 이상) 사진 수.</p>
+    <div class="keep" id="keep"></div>
+    <div class="use">
+      <div><h3>v1을 쓸 때</h3><p>간격이 일정한 줄무늬나 격자. 사진 속 원래 무늬를 더 잘 지킵니다.</p></div>
+      <div><h3>v2를 쓸 때</h3><p>휘거나 간격이 변하는 줄무늬, 인쇄 스캔. 벽돌이나 직물처럼 반복 무늬가 있으면 ‘제거한 성분’을 확인하세요.</p></div>
+      <div><h3>잘 안 되는 경우</h3><p>카메라 모아레와 링잉은 지우지 못합니다. 밭고랑처럼 규칙적인 실제 무늬는 노이즈로 착각할 수 있습니다.</p></div>
+    </div>
+  </section>
+</div>
+
+<footer>
+  <p>점수는 합성 노이즈로 쟀습니다. 실제 노이즈 사진은 네 장만 정답 없이 눈으로 확인했습니다.</p>
+  <p>이 화면의 v2는 효과가 0.1dB 이하였던 2단계 보정을 뺀 버전이라 표의 점수와 아주 조금 다를 수 있습니다.</p>
+  <p>예시 출처: <a href="https://commons.wikimedia.org/wiki/File:Wollongong_Breakwater_Lighthouse_(21351551761).jpg">등대</a>(CC0, 노이즈 합성), <a href="https://commons.wikimedia.org/wiki/File:NOAA_diver_grey_reef_shark_Baker_Island_2023.png">산호초</a>(NOAA, 퍼블릭 도메인, 노이즈 합성), <a href="https://commons.wikimedia.org/wiki/File:Test_Screens._Halftone_process_in_printing._img_04.jpg">인쇄 망점</a>(CC BY-SA 4.0, 잘라냄), <a href="https://commons.wikimedia.org/wiki/File:Netback_Armchair_Moir%C3%A9.png">의자 모아레</a>(CC BY-SA 4.0), <a href="https://commons.wikimedia.org/wiki/File:Moire_Sample11.jpg">조명 줄무늬</a>(퍼블릭 도메인)</p>
+</footer>
+</main>
+
+<script type="text/plain" id="engine">/*ENGINE*/</script>
+<script>
+const DATA = /*DATA*/null;
+const $ = id => document.getElementById(id);
+const MAX_PIXELS = 24e6;
+const MODEL_NOTE = { v1: "간격이 일정한 줄무늬용", v2: "휘는 줄무늬, 인쇄 망점용" };
+
+// ---- 엔진: 사진을 여러 Worker에 나눠 맡긴다 ----
+function halfToFloat(b64) {
+  const s = atob(b64), n = s.length / 2, out = new Float32Array(n);
+  for (let i = 0; i < n; i++) { const h = s.charCodeAt(2 * i) | s.charCodeAt(2 * i + 1) << 8, e = h >> 10 & 31, f = h & 1023;
+    out[i] = (h & 32768 ? -1 : 1) * (e ? 2 ** (e - 15) * (1 + f / 1024) : 2 ** -24 * f); }
+  return out;
+}
+const engine = {
+  workers: [], id: 0, gpu: false,
+  async start(cpu) {
+    this.workers.forEach(w => w.terminate());
+    const url = URL.createObjectURL(new Blob([$("engine").textContent], { type: "text/javascript" }));
+    const weights = this.weights ??= Object.fromEntries(Object.entries(DATA.weights).map(([k, v]) => [k, halfToFloat(v)]));
+    const open = cpu => new Promise((ok, no) => { const w = new Worker(url); w.onerror = e => no(new Error(e.message || "Worker를 만들지 못했습니다"));
+      w.onmessage = e => e.data.type === "ready" ? ok([w, e.data.gpu]) : no(new Error(e.data.message)); w.postMessage({ type: "init", weights, cpu }); });
+    const [first, gpu] = await open(cpu); this.gpu = gpu;
+    const count = gpu ? 3 : Math.min(12, Math.max(1, (navigator.hardwareConcurrency || 4) - 2));
+    this.workers = [first, ...(await Promise.all(Array.from({ length: count - 1 }, () => open(!gpu)))).map(v => v[0])];
+  },
+  ask(w, msg, tick) { return new Promise((ok, no) => { w.onerror = e => no(new Error(e.message));
+    w.onmessage = ({ data: d }) => d.type === "tick" ? tick(d.n) : d.type === "error" ? no(new Error(d.message)) : ok(d); w.postMessage(msg); }); },
+  async run(image, model, onProgress) {
+    if (!this.workers.length) throw new Error("모델이 준비되지 않았습니다. 페이지를 새로 고쳐 주세요");
+    const { width, height, data } = image, id = ++this.id, pad = n => 128 + (128 - n % 128) % 128;
+    const PW = width + 128 + pad(width), PH = height + 128 + pad(height), cols = PW / 128 - 1, total = cols * (PH / 128 - 1);
+    const k = Math.min(this.workers.length, Math.ceil(total / 2)), use = this.workers.slice(0, k); let done = 0;
+    const tick = n => { done += n; onProgress(done / total); }, cut = i => i === k ? total : 2 * Math.floor(i * total / k / 2);
+    const parts = await Promise.all(use.map((w, i) => this.ask(w, { type: "mean", id, model, width, height, rgba: data, start: cut(i), end: cut(i + 1) }, tick)));
+    const mean = new Float32Array(3 * 256 * 129); for (const p of parts) for (let i = 0; i < mean.length; i++) mean[i] += p.sum[i] / total;
+    const sum = new Float32Array(3 * width * height);
+    await Promise.all(use.map(async w => { const { band, y0, bandH } = await this.ask(w, { type: "filter", id, mean }, tick);
+      for (let c = 0; c < 3; c++) for (let y = 0; y < bandH; y++) { const Y = y0 + y - 128; if (Y < 0 || Y >= height) continue;
+        let s = (c * bandH + y) * PW + 128, d = (c * height + Y) * width; for (let x = 0; x < width; x++) sum[d++] += band[s++]; } }));
+    this.last = sum;
+    const out = new ImageData(width, height), n = width * height;
+    for (let i = 0; i < n; i++) { for (let c = 0; c < 3; c++) out.data[i * 4 + c] = Math.round(Math.min(1, Math.max(0, sum[c * n + i])) * 255); out.data[i * 4 + 3] = 255; }
+    return out;
+  },
+};
+
+// ---- 화면 상태 ----
+const state = { image: null, name: "", model: "v2", view: "compare", example: null, cache: {}, token: 0 };
+function press(group, key, value) { for (const b of $(group).querySelectorAll("button")) b.setAttribute("aria-pressed", b.dataset[key] === value); }
+function paint(canvas, image) { canvas.width = image.width; canvas.height = image.height; canvas.getContext("2d").putImageData(image, 0, 0); }
+function setView(v) { state.view = v; press("views", "view", v); $("stage").dataset.view = v; $("removed").hidden = v !== "removed"; $("rightTag").textContent = v === "removed" ? "제거한 성분 (4배 강조)" : "결과"; }
+function fit() { const i = state.image; if (!i) return; $("stage").style.aspectRatio = `${i.width}/${i.height}`; $("stage").style.maxWidth = `max(240px, calc(68vh * ${i.width / i.height}))`; }
+function explain() { const e = DATA.examples.find(e => e.id === state.example); $("note").textContent = e ? e.note[state.model] : ""; }
+function show(result, message) {
+  const src = state.image, diff = new ImageData(src.width, src.height);
+  for (let i = 0; i < diff.data.length; i++) diff.data[i] = i % 4 === 3 ? 255 : 128 + 4 * (src.data[i] - result.data[i]);
+  paint($("after"), result); paint($("removed"), diff); delete $("stage").dataset.busy; $("save").disabled = false; $("progress").classList.add("hide"); $("status").className = "small"; $("status").textContent = message;
+}
+function fail(message) { $("progress").classList.add("hide"); $("status").className = "small error"; $("status").textContent = message; }
+let queue = Promise.resolve();
+function process() {   // 앞선 계산이 끝난 뒤 마지막 요청만 실행한다
+  const token = ++state.token, model = state.model, image = state.image, cache = state.cache;
+  press("models", "model", model); $("modelNote").textContent = MODEL_NOTE[model]; explain();
+  if (!image) return;
+  $("stage").dataset.busy = ""; $("save").disabled = true;
+  if (cache[model]) return show(cache[model].image, cache[model].text);
+  $("progress").classList.remove("hide"); $("progress").value = 0; $("status").className = "small"; $("status").textContent = "노이즈를 찾고 있습니다.";
+  queue = queue.then(async () => {
+    if (token !== state.token) return;
+    const go = () => { const t = performance.now(); return engine.run(image, model, p => { if (token === state.token) { $("progress").value = p; $("status").textContent = `노이즈를 지우고 있습니다. ${Math.round(p * 100)}%`; } }).then(r => [r, performance.now() - t]); };
+    let r; try { r = await go(); } catch (e) { if (!engine.gpu) throw e; console.warn(e); await engine.start(true); r = await go(); }   // GPU가 실패하면 CPU로 다시
+    cache[model] = { image: r[0], text: `${image.width}×${image.height} 사진을 ${engine.gpu ? "GPU" : "CPU"}로 ${(r[1] / 1000).toFixed(1)}초 만에 처리했습니다.` };
+    if (token === state.token) show(cache[model].image, cache[model].text);
+  }).catch(e => { console.error(e); if (token === state.token) fail(`처리하지 못했습니다: ${e.message}`); });
+}
+async function open(blob, name, example = null) {
+  let bmp;
+  try { bmp = await createImageBitmap(blob); } catch { return fail("이 파일은 사진으로 열 수 없습니다. JPG, PNG, WebP 파일을 골라 주세요."); }
+  if (bmp.width * bmp.height > MAX_PIXELS) return fail(`사진이 너무 큽니다(${bmp.width}×${bmp.height}). 2,400만 화소 이하로 줄이거나 denoise.py를 사용하세요.`);
+  const c = document.createElement("canvas"); c.width = bmp.width; c.height = bmp.height; const g = c.getContext("2d", { willReadFrequently: true });
+  g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(bmp, 0, 0);
+  Object.assign(state, { image: g.getImageData(0, 0, c.width, c.height), name, example, cache: {} });
+  for (const b of $("examples").children) b.setAttribute("aria-pressed", b.dataset.id === example);
+  paint($("before"), state.image); fit(); process();
+}
+async function openExample(e) { state.model = e.model; await open(await (await fetch(e.src)).blob(), e.id, e.id); }
+
+for (const e of DATA.examples) { const b = document.createElement("button"); b.dataset.id = e.id; b.innerHTML = `<img alt="" src="${e.src}"><span>${e.title}</span>`; b.onclick = () => openExample(e); $("examples").append(b); }
+$("models").onclick = e => { const m = e.target.dataset.model; if (m) { state.model = m; process(); } };
+$("views").onclick = e => { const v = e.target.dataset.view; if (v) setView(v); };
+$("slider").oninput = e => $("stage").style.setProperty("--pos", e.target.value + "%");
+$("file").onchange = e => { const f = e.target.files[0]; if (f) open(f, f.name.replace(/\.[^.]+$/, "")); e.target.value = ""; };
+$("save").onclick = () => $("after").toBlob(b => { const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = `${state.name}_denoised_${state.model}.png`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); });
+addEventListener("dragover", e => { e.preventDefault(); $("tool").classList.add("drop"); });
+addEventListener("dragleave", e => { if (!e.relatedTarget) $("tool").classList.remove("drop"); });
+addEventListener("drop", e => { e.preventDefault(); $("tool").classList.remove("drop"); const f = e.dataTransfer.files[0]; if (f) open(f, f.name.replace(/\.[^.]+$/, "")); });
+
+// ---- 점수 ----
+const SERIES = [["input", "노이즈 상태", "--input"], ["notch", "노치 필터 (학습 없음)", "--notch"], ["v1", "v1", "--v1"], ["v2", "v2", "--v2"]];
+const swatch = v => `<i class="dot" style="background:var(${v})"></i>`;
+$("legend").innerHTML = SERIES.map(s => `<span>${swatch(s[2])}${s[1]}</span>`).join("");
+$("table").innerHTML = `<tr><th>노이즈</th>${SERIES.map(s => `<th>${s[1]}</th>`).join("")}</tr>` + DATA.scores.map(r => `<tr><td>${r.name}</td>${SERIES.map(s => `<td>${r[s[0]].toFixed(1)}</td>`).join("")}</tr>`).join("");
+$("keep").innerHTML = DATA.keep.map(k => `<div><div class="row"><span>${k.model}</span><span><strong>${k.count}</strong> / ${k.total}장</span></div><div class="meter"><i style="width:${100 * k.count / k.total}%;background:var(--${k.model})"></i></div></div>`).join("");
+function chart() {
+  const W = Math.max(300, $("chart").clientWidth), L = 84, R = 44, H = 44, T = 4, B = 24, lo = 10, hi = 45, X = v => L + (v - lo) / (hi - lo) * (W - L - R), end = T + H * DATA.scores.length;
+  const lane = { input: 0, notch: 0, v1: -6, v2: 6 };   // v1과 v2는 값이 비슷해 위아래로 비켜 놓는다
+  let s = "";
+  for (let v = lo; v <= hi; v += W < 480 ? 10 : 5) s += `<line x1="${X(v)}" x2="${X(v)}" y1="${T}" y2="${end}" stroke="var(--line)"/><text class="tick" x="${X(v)}" y="${end + 17}" text-anchor="middle">${v}</text>`;
+  DATA.scores.forEach((r, i) => { const y = T + H * i + H / 2, best = Math.max(...SERIES.map(q => r[q[0]]));
+    s += `<text x="0" y="${y + 4}">${r.name}</text>` + SERIES.map(q => `<circle cx="${X(r[q[0]])}" cy="${y + lane[q[0]]}" r="5" fill="var(${q[2]})" stroke="var(--surface)" stroke-width="2" paint-order="stroke"/>`).join("")
+      + `<text x="${X(best) + 12}" y="${y + 10}">${best.toFixed(1)}</text><rect class="hit" data-i="${i}" x="0" y="${y - H / 2}" width="${W}" height="${H}" tabindex="0" role="img" aria-label="${r.name}: ${SERIES.map(q => q[1] + " " + r[q[0]].toFixed(1)).join(", ")}"/>`; });
+  $("chart").innerHTML = `<svg viewBox="0 0 ${W} ${end + B}" height="${end + B}">${s}</svg><div class="tip" hidden></div>`;
+  const tip = $("chart").querySelector(".tip");
+  for (const h of $("chart").querySelectorAll(".hit")) {
+    const on = () => { const r = DATA.scores[h.dataset.i]; tip.innerHTML = `<strong>${r.name}</strong>` + SERIES.map(q => `<div>${swatch(q[2])}${q[1]}<b>${r[q[0]].toFixed(1)}</b></div>`).join(""); tip.hidden = false;
+      const y = T + H * h.dataset.i; tip.style.left = Math.min(L + 4, W - tip.offsetWidth) + "px"; tip.style.top = (+h.dataset.i < 3 ? y + H : y - tip.offsetHeight) + "px"; }, off = () => tip.hidden = true;
+    h.onpointerenter = h.onfocus = on; h.onpointerleave = h.onblur = off;
+  }
+}
+new ResizeObserver(chart).observe($("chart").parentElement);
+
+setView("compare"); press("models", "model", state.model);
+const ready = engine.start(location.hash === "#cpu");
+queue = ready;                     // 준비되는 동안 원본을 먼저 보여 주고, 계산은 준비가 끝나면 시작한다
+openExample(DATA.examples[0]);
+</script>
+</body>
+</html>

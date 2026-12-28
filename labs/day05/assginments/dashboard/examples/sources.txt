@@ -1,0 +1,15 @@
+모든 사진은 Wikimedia Commons의 퍼블릭 도메인, CC0 또는 CC BY-SA 4.0 사진이다.
+
+[대시보드 예시]
+warped.jpg    등대, CC0, 잘라내고 휘는 줄무늬를 합성     https://commons.wikimedia.org/wiki/File:Wollongong_Breakwater_Lighthouse_(21351551761).jpg
+stripes.jpg   산호초, NOAA 퍼블릭 도메인, 잘라내고 줄무늬를 합성   https://commons.wikimedia.org/wiki/File:NOAA_diver_grey_reef_shark_Baker_Island_2023.png
+halftone.jpg  인쇄 망점, CC BY-SA 4.0, 잘라냄            https://commons.wikimedia.org/wiki/File:Test_Screens._Halftone_process_in_printing._img_04.jpg
+shutter.jpg   조명 줄무늬, 퍼블릭 도메인                 https://commons.wikimedia.org/wiki/File:Moire_Sample11.jpg
+chair.jpg     의자 모아레, CC BY-SA 4.0                  https://commons.wikimedia.org/wiki/File:Netback_Armchair_Moir%C3%A9.png
+
+[outputs/comparison.png에만 사용]
+섬의 등대, CC0      https://commons.wikimedia.org/wiki/File:Ballycotton_Lighthouse_Aerial_View.jpg
+해안의 등대, CC0    https://commons.wikimedia.org/wiki/File:Coast_Lighthouse_Architecture.jpg
+
+[outputs/real_comparison.png에만 사용]
+울타리 모아레, CC BY-SA 4.0   https://commons.wikimedia.org/wiki/File:2014_Pr%C4%85%C5%BCki_moir%C3%A9_na_zdj%C4%99ciu_02.jpg
