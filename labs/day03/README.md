@@ -36,7 +36,7 @@
 
 ## 과제: 수중 사진 보정
 
-[underwater_enhance.html](assginments/underwater_enhance.html)에 사진을 넣으면 푸른 색감을 줄인 결과를 보여 준다. 계산은 브라우저 안에서 하며 사진은 전송되지 않는다.
+[underwater_enhance.html](assginments/underwater_enhance.html)에 사진을 넣으면 푸른 색감을 줄인 결과를 보여 준다. 계산은 브라우저 안에서 하며 사진은 전송되지 않는다. 사진이 없으면 예시 사진 버튼 4개로 바로 시험해 볼 수 있다. 예시 사진의 출처는 [sources.txt](assginments/examples/sources.txt)에 있다.
 
 [underwater_enhance.ipynb](assginments/underwater_enhance.ipynb)에서 네 방법을 비교했다. 학습에 쓰지 않은 시험 사진 89장의 평균이며, 두 점수 모두 높을수록 기준 사진에 가깝다.
 
@@ -49,6 +49,7 @@
 
 - 웹 페이지에는 점수가 가장 높은 U-Net + 주파수 손실 모델을 넣었다.
 - 기준 사진은 여러 보정 결과 중 사람이 고른 것이라 물속의 실제 색은 아니다.
-- 사진별 비교는 [comparison.png](assginments/comparison.png), 점수는 [results.csv](assginments/results.csv)에 있다.
+- 점수는 [results.csv](assginments/results.csv)에 있다.
+- [comparison.png](assginments/comparison.png)는 예시 사진 네 장에 네 방법을 적용한 그림이다. 기준 사진이 없어 점수에는 들어가지 않는다.
 
 자료: [UIEB](https://li-chongyi.github.io/proj_benchmark) 890쌍(Li et al., IEEE TIP 2019). 비상업적 학습 목적으로 썼으며 저장소에는 없다. 다시 학습하려면 따로 받아 노트북의 `RAW`, `REF` 경로를 고친다.

@@ -1,0 +1,7 @@
+underwater_enhance.html, underwater_enhance.ipynb, comparison.png에 쓴 예시 사진의 출처. 모두 CC0 또는 퍼블릭 도메인이며, 긴 변을 1080픽셀로 줄였다.
+학습에 쓴 UIEB 사진은 재배포가 금지되어 있어 넣지 않았다.
+
+reef.jpg       푸른 산호초   kfa, CC0                                                      https://commons.wikimedia.org/wiki/File:Chelonia_mydas_near_Naha_in_Japan.jpg
+turquoise.jpg  청록빛 바다   David Vogel, 미국 어류·야생동물관리국, 퍼블릭 도메인           https://commons.wikimedia.org/wiki/File:Green-sea-turtle.jpg
+hazy.jpg       뿌연 물       Pete Pattavina, 미국 어류·야생동물관리국, 퍼블릭 도메인        https://commons.wikimedia.org/wiki/File:Green_sea_turtle_underwater_animal.jpg
+dark.jpg       산호 조사     NOAA National Marine Sanctuaries, 퍼블릭 도메인                https://commons.wikimedia.org/wiki/File:Coral_Assessment_(25044216808).jpg
