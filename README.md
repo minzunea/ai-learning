@@ -6,6 +6,7 @@
 | [day04](labs/day04/README.md) | 신경망 학습 원리와 어종 분류 | 분류기가 물고기를 보는지 배경을 보는지 검증 |
 | [day05](labs/day05/README.md) | 고래 사진의 유사도, 고래 소리의 주파수 | 주기적 노이즈 제거 모델과 대시보드 |
 | [day06](labs/day06/README.md) | 언어 모델의 토큰 생성과 KV 캐시 | 없음 |
+| [day07](labs/day07/README.md) | LoRA 학습 전후 답변 비교와 출처 확인 | 없음 |
 
 ## 바로 열어 볼 화면
 
