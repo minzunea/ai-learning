@@ -59,7 +59,7 @@ def main():
             return
 
         st.markdown("**마지막 실행 결과**")
-        st.text("")  # ① 괄호 안을 함수가 돌려준 값으로 교체
+        st.text(result)  # ① 괄호 안을 함수가 돌려준 값으로 교체
         fact = FACTS.get((date, SPECIES, place))
         page = fact[1] if fact else 1
         label = f"{page}쪽" if fact else "첫 쪽부터"
